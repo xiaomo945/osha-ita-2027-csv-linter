@@ -1,5 +1,9 @@
 # OSHA 300A & ITA CSV 2027 Linter (29 CFR 1904)
 
+![OSHA 300A & ITA CSV 2027 Linter](docs/osha-ita-2027-linter-readme-1200x627.png)
+
+> **Install in VS Code (1-click):** [OSHA 300A & ITA CSV 2027 Linter on VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=flyinghippo.osha-ita-2027-csv-linter) (`ext install flyinghippo.osha-ita-2027-csv-linter`)
+
 Validate **30-column OSHA Injury Tracking Application (ITA) CSV files** locally before the **February 1, 2027 OSHA 300A workplace posting deadline** and the **March 2, 2027 ITA electronic upload deadline** (29 CFR 1904.32 / 1904.41).
 
 > Technical CSV/schema preflight only; not legal advice or official OSHA ITA submission acceptance under 29 CFR 1904.
@@ -15,4 +19,4 @@ Validate **30-column OSHA Injury Tracking Application (ITA) CSV files** locally 
 - **30-Day Solo Pass ($9 one-time)**: 1,000 live calls / 30 days + SARIF 2.1.0 export ([Get $9 Solo Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx)).
 - **90-Day Team Pass ($49 one-time)**: Up to 5 devs, 15,000 calls / 90 days shared across 5 Track B gateways ([Get $49 Team Pass](https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce)).
 - **Claim API Key**: [us-compliance-api.tryouraitools.com/claim](https://us-compliance-api.tryouraitools.com/claim)
-- **Browser Scrubber**: [tryouraitools.com/tools/osha-300-ita-scrubber/](https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=openvsx&utm_medium=readme&utm_campaign=osha_ita_2027)
+- **Browser Scrubber**: [tryouraitools.com/tools/osha-300-ita-scrubber/](https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=github&utm_medium=readme&utm_campaign=osha_ita_2027)
