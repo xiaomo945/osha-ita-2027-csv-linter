@@ -17,4 +17,4 @@ Validate **30-column OSHA Injury Tracking Application (ITA) CSV files** locally 
 - **30-Day Solo Pass ($9 one-time)**: 1,000 live calls / 30 days + SARIF 2.1.0 export ([Get $9 Solo Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx)).
 - **90-Day Team Pass ($49 one-time)**: Up to 5 devs, 15,000 calls / 90 days shared across 5 Track B gateways ([Get $49 Team Pass](https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce)).
 - **Claim API Key**: [us-compliance-api.tryouraitools.com/claim](https://us-compliance-api.tryouraitools.com/claim)
-- **Browser Scrubber**: [tryouraitools.com/tools/osha-300-ita-scrubber/](https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=openvsx&utm_medium=readme&utm_campaign=osha_ita_2027)
+- **Browser Scrubber**: [tryouraitools.com/tools/osha-300-ita-scrubber/](https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=github&utm_medium=readme&utm_campaign=osha_ita_2027)
