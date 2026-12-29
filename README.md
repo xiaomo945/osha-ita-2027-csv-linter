@@ -2,6 +2,9 @@
 
 ![OSHA 300A & ITA CSV 2027 Linter](media/banner.png)
 
+**[Install from Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=flyinghippo.osha-ita-2027-csv-linter)** · Quick Open: `ext install flyinghippo.osha-ita-2027-csv-linter`
+
+
 Offline local VS Code CSV validator for **OSHA Form 300, 300A, 301 & 30-column Injury Tracking Application (ITA) CSV files** ahead of the **February 1, 2027 OSHA 300A workplace posting deadline** and the **March 2, 2027 ITA electronic upload deadline** (29 CFR 1904.32 / 1904.41).
 
 > Technical CSV/schema preflight only; not legal advice or official OSHA ITA submission acceptance under 29 CFR 1904.
