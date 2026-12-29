@@ -1,0 +1,75 @@
+{
+  "name": "osha-ita-2027-csv-linter",
+  "displayName": "OSHA 300A & ITA CSV 2027 Linter (29 CFR 1904)",
+  "description": "Free local 30-column OSHA ITA CSV linter ahead of Feb 1, 2027 300A posting and March 2, 2027 electronic upload (180-day cap, PII check).",
+  "version": "1.0.0",
+  "publisher": "flyinghippo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaomo945/osha-ita-2027-csv-linter.git"
+  },
+  "homepage": "https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=openvsx&utm_medium=ext&utm_campaign=osha_ita_2027",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "osha",
+    "osha 300a",
+    "ita csv",
+    "29 cfr 1904",
+    "trir",
+    "dart",
+    "ehs compliance"
+  ],
+  "activationEvents": [
+    "onCommand:oshaItaLinter.scanWorkspace",
+    "onCommand:oshaItaLinter.verifyLiveGateway",
+    "onCommand:oshaItaLinter.exportSarifReport",
+    "onCommand:oshaItaLinter.activateKey",
+    "onCommand:oshaItaLinter.openUpgrade",
+    "onCommand:oshaItaLinter.copyExpenseNote",
+    "onView:oshaItaLinterView",
+    "workspaceContains:**/*osha*.csv",
+    "workspaceContains:**/*ita*.csv",
+    "workspaceContains:**/*300a*.csv",
+    "onLanguage:csv"
+  ],
+  "main": "./src/extension.js",
+  "scripts": {
+    "test": "node --test tests/oshaIta.test.mjs",
+    "package": "node scripts/build-vsix.mjs"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "osha-ita-2027-csv-linter",
+          "title": "OSHA ITA CSV Linter",
+          "icon": "media/sidebar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "osha-ita-2027-csv-linter": [
+        {
+          "id": "oshaItaLinterView",
+          "name": "300A / ITA CSV Checks"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "oshaItaLinter.scanWorkspace", "title": "OSHA ITA Linter: Scan Local CSV Files (Free Zero-Upload)" },
+      { "command": "oshaItaLinter.verifyLiveGateway", "title": "OSHA ITA Linter: Verify via Hosted API (2 free calls/day per IP)" },
+      { "command": "oshaItaLinter.exportSarifReport", "title": "OSHA ITA Linter: Export SARIF 2.1.0 & Audit Report ($9 Solo / $49 Team)" },
+      { "command": "oshaItaLinter.activateKey", "title": "OSHA ITA Linter: Activate Pass Key or Creem Checkout ID" },
+      { "command": "oshaItaLinter.openUpgrade", "title": "OSHA ITA Linter: Unlock $9 30d Solo Pass or $49 90d Team Pass" },
+      { "command": "oshaItaLinter.copyExpenseNote", "title": "OSHA ITA Linter: Copy Manager Expense Note (PDF/VAT Receipt)" }
+    ]
+  }
+}
