@@ -1,15 +1,15 @@
 {
   "name": "osha-ita-2027-csv-linter",
-  "displayName": "OSHA 300A & ITA CSV 2027 Linter (29 CFR 1904)",
-  "description": "Free local 30-column OSHA ITA CSV linter ahead of Feb 1, 2027 300A posting and March 2, 2027 electronic upload (180-day cap, PII check).",
-  "version": "1.0.1",
+  "displayName": "OSHA 300 / 300A & ITA CSV 2027 Linter (29 CFR 1904)",
+  "description": "Offline local validator for OSHA 300, 300A, 301 & 30-column ITA CSV ahead of Feb 1 / March 2, 2027 deadlines (EIN, NAICS, dates, 180-day cap, TRIR/DART, PII).",
+  "version": "1.0.2",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/xiaomo945/osha-ita-2027-csv-linter.git"
   },
-  "homepage": "https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=openvsx&utm_medium=ext&utm_campaign=osha_ita_2027",
+  "homepage": "https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=vscode_mkt&utm_medium=ext&utm_campaign=osha_ita_2027",
   "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.85.0"
@@ -20,9 +20,15 @@
   ],
   "keywords": [
     "osha",
+    "osha 300",
     "osha 300a",
+    "osha 301",
     "ita csv",
+    "csv validator",
+    "offline",
     "29 cfr 1904",
+    "ein",
+    "naics",
     "trir",
     "dart",
     "ehs compliance"

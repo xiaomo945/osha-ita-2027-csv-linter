@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vscode = require('vscode');
 const {
-  CREEM_SOLO_PASS_9_URL, CREEM_TEAM_PASS_49_URL, HOSTED_GATEWAY_MCP_URL, KEY_CLAIM_API_URL, KEY_CLAIM_URL,
+  CREEM_SOLO_PASS_9_URL, CREEM_TEAM_PASS_49_URL, SOLO_GO_URL, TEAM_GO_URL, HOSTED_GATEWAY_MCP_URL, KEY_CLAIM_API_URL, KEY_CLAIM_URL,
   MANAGER_EXPENSE_NOTE, TECHNICAL_DISCLAIMER, buildMarkdownReport, buildSarifReport, extractCheckoutId,
   formatAllowance, isSupportedFile, scanCsvContent, scanWorkspace, summarizeAudit,
 } = require('./oshaItaRules');
@@ -37,6 +37,9 @@ class OshaTreeProvider {
     if (this.lastAudit) {
       const m = this.lastAudit.metrics;
       items.push(new OshaItem(`Summary: ${m.criticalCount} CRIT / ${m.highCount} HIGH / ${m.warnCount} WARN`, `${this.lastAudit.scannedFiles.length} file(s)`));
+      if (this.lastAudit.rates && this.lastAudit.rates.trir !== null) {
+        items.push(new OshaItem(`Local Est. TRIR ${this.lastAudit.rates.trir} / DART ${this.lastAudit.rates.dart}`, `${this.lastAudit.rates.totalHours.toLocaleString('en-US')} hrs`));
+      }
       for (const f of this.lastAudit.findings.slice(0, 30)) {
         const li = Math.max(0, (f.line || 1) - 1);
         items.push(new OshaItem(`[${f.severity}] ${f.code}`, `${f.rule}: ${f.detail}`, f.filePath && fs.existsSync(f.filePath) ? { command: 'vscode.open', title: 'Open', arguments: [vscode.Uri.file(f.filePath), { selection: new vscode.Range(li, 0, li, 0) }] } : undefined));
@@ -84,7 +87,8 @@ function activate(context) {
     if (audit.scannedFiles.length === 0) {
       const doc = vscode.window.activeTextEditor?.document;
       if (doc?.uri?.scheme === 'file' && isSupportedFile(doc.uri.fsPath)) {
-        audit = summarizeAudit([doc.uri.fsPath], scanCsvContent(doc.uri.fsPath, doc.getText()).findings);
+        const parsed = scanCsvContent(doc.uri.fsPath, doc.getText());
+        audit = summarizeAudit([doc.uri.fsPath], parsed.findings, parsed.rates && parsed.rates.trir !== null ? parsed.rates : null);
       }
     }
     const key = await context.secrets.get(SECRET_KEY_ID);
@@ -136,10 +140,23 @@ function activate(context) {
           body: JSON.stringify({ jsonrpc: '2.0', id: 'osha-1', method: 'tools/call', params: { name: 'osha-ita-check', arguments: { headers: parsed.headers, naicsCode: '311111', annualAvgEmployees: 100, totalHoursWorked: 200000 } } }),
         });
         if (res.status === 402 || res.status === 429) {
-          vscode.window.showWarningMessage(key ? 'Hosted request limited. Check plan quota.' : 'Free calls unavailable for this IP (2 free calls/day per IP). Unlock $9 30d Solo or $49 90d Team Pass.');
+          const body = await res.json().catch(() => null);
+          const msg = (body && typeof body.message === 'string' && body.message.trim())
+            ? body.message.trim().slice(0, 220)
+            : (key ? 'Hosted request limited. Check plan quota.' : 'Daily free limit reached (2 free calls/day per IP). Unlock $9 30d Solo or $49 90d Team Pass (zero auto-renew).');
+          const choice = await vscode.window.showWarningMessage(
+            msg,
+            'Get $9 Solo Pass (30d)',
+            'Get $49 Team Pass (90d)',
+            'Activate Key'
+          );
+          if (choice === 'Get $9 Solo Pass (30d)') vscode.env.openExternal(vscode.Uri.parse(SOLO_GO_URL));
+          else if (choice === 'Get $49 Team Pass (90d)') vscode.env.openExternal(vscode.Uri.parse(TEAM_GO_URL));
+          else if (choice === 'Activate Key') await vscode.commands.executeCommand('oshaItaLinter.activateKey');
           return;
         }
-        vscode.window.showInformationMessage(`Hosted OSHA header schema check completed (HTTP ${res.status}, headers only sent).`);
+        const rateTxt = parsed.rates && parsed.rates.trir !== null ? ` | Local est. TRIR=${parsed.rates.trir}, DART=${parsed.rates.dart}` : '';
+        vscode.window.showInformationMessage(`Hosted OSHA header check completed (HTTP ${res.status}, headers only sent)${rateTxt}.`);
       } catch (err) { vscode.window.showErrorMessage(`Hosted check error: ${err.message}`); }
     }),
     vscode.commands.registerCommand('oshaItaLinter.exportSarifReport', async () => {

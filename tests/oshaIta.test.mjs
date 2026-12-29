@@ -10,25 +10,34 @@ const { resolveSafePath, runCli } = require('../src/cli.js');
 
 test('catches missing ITA columns, invalid NAICS, 180-day cap breach, outcome mismatch, and narrative PII', () => {
   const badCsv = [
-    'naics_code,incident_outcome,dafw_num_away,djtr_num_tr,incident_description',
-    '1234,4,150,60,"Call alice@example.com about injury"',
+    'ein,date_of_incident,naics_code,incident_outcome,dafw_num_away,djtr_num_tr,incident_description',
+    '12-345,13/45/2026,1234,4,150,60,"Call alice@example.com about injury"',
   ].join('\n');
   const codes = new Set(scanCsvContent('osha-ita.csv', badCsv).findings.map((f) => f.code));
   assert.ok(codes.has('OSHA_ITA_MISSING_COLUMNS'));
+  assert.ok(codes.has('OSHA_INVALID_EIN'));
+  assert.ok(codes.has('OSHA_INVALID_DATE'));
   assert.ok(codes.has('OSHA_INVALID_NAICS'));
   assert.ok(codes.has('OSHA_180_DAY_CAP_EXCEEDED'));
   assert.ok(codes.has('OSHA_OUTCOME_DAYS_MISMATCH'));
   assert.ok(codes.has('OSHA_NARRATIVE_PII_DETECTED'));
 });
 
-test('passes clean 30-column OSHA ITA CSV with zero findings', () => {
+test('passes clean 30-column OSHA ITA CSV with zero findings and computes TRIR/DART', () => {
   const row = new Array(OSHA_ITA_30_COLUMNS.length).fill('');
+  row[OSHA_ITA_30_COLUMNS.indexOf('establishment_id')] = 'EST-1';
+  row[OSHA_ITA_30_COLUMNS.indexOf('ein')] = '12-3456789';
+  row[OSHA_ITA_30_COLUMNS.indexOf('date_of_incident')] = '04/18/2026';
+  row[OSHA_ITA_30_COLUMNS.indexOf('total_hours_worked')] = '200000';
   row[OSHA_ITA_30_COLUMNS.indexOf('naics_code')] = '311111';
   row[OSHA_ITA_30_COLUMNS.indexOf('incident_outcome')] = '2';
   row[OSHA_ITA_30_COLUMNS.indexOf('dafw_num_away')] = '10';
   row[OSHA_ITA_30_COLUMNS.indexOf('djtr_num_tr')] = '5';
   const csv = [OSHA_ITA_30_COLUMNS.join(','), row.join(',')].join('\n');
-  assert.equal(scanCsvContent('osha-300a-ita.csv', csv).findings.length, 0);
+  const parsed = scanCsvContent('osha-300a-ita.csv', csv);
+  assert.equal(parsed.findings.length, 0);
+  assert.equal(parsed.rates.trir, 1);
+  assert.equal(parsed.rates.dart, 1);
 });
 
 test('CLI emits SARIF 2.1.0, blocks traversal, and passes Track B & copy redlines', () => {

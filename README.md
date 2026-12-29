@@ -1,13 +1,15 @@
-# OSHA 300A & ITA CSV 2027 Linter (29 CFR 1904)
+# OSHA 300 / 300A & ITA CSV 2027 Linter (29 CFR 1904)
 
 ![OSHA 300A & ITA CSV 2027 Linter](media/banner.png)
 
-Validate **30-column OSHA Injury Tracking Application (ITA) CSV files** locally before the **February 1, 2027 OSHA 300A workplace posting deadline** and the **March 2, 2027 ITA electronic upload deadline** (29 CFR 1904.32 / 1904.41).
+Offline local VS Code CSV validator for **OSHA Form 300, 300A, 301 & 30-column Injury Tracking Application (ITA) CSV files** ahead of the **February 1, 2027 OSHA 300A workplace posting deadline** and the **March 2, 2027 ITA electronic upload deadline** (29 CFR 1904.32 / 1904.41).
 
 > Technical CSV/schema preflight only; not legal advice or official OSHA ITA submission acceptance under 29 CFR 1904.
 
-## Key Local Zero-Upload Checks ($0)
+## Key Local Zero-Upload Checks ($0, Offline)
 - **30-Column ITA Header Check**: catches missing or misspelled official column names before upload.
+- **9-Digit EIN & Incident Date Validation**: checks `ein` (`XX-XXXXXXX` or 9 digits) and `date_of_incident` (`MM/DD/YYYY` or `YYYY-MM-DD`).
+- **Local TRIR & DART Estimator**: calculates `(cases * 200,000) / total_hours_worked` in the sidebar and audit report with zero upload.
 - **180-Calendar-Day Cap (`29 CFR 1904.7(b)(3)`)**: flags rows where `dafw_num_away + djtr_num_tr > 180`.
 - **Outcome vs Days Consistency**: catches Outcome 4 (Other Recordable) rows with non-zero DAFW/DJTR days.
 - **6-Digit NAICS Format Check** + **Local Narrative PII Screening** (flags potential SSN/email/phone strings so they are scrubbed **before** March 2 upload).

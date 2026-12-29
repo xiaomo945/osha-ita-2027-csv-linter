@@ -8,7 +8,9 @@ const KEY_CLAIM_URL = 'https://us-compliance-api.tryouraitools.com/claim';
 const KEY_CLAIM_API_URL = 'https://us-compliance-api.tryouraitools.com/v1/keys/claim';
 const CREEM_SOLO_PASS_9_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
 const CREEM_TEAM_PASS_49_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
-const WEB_TOOL_URL = 'https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=openvsx&utm_medium=ext&utm_campaign=osha_ita_2027';
+const SOLO_GO_URL = 'https://us-compliance-api.tryouraitools.com/go/solo';
+const TEAM_GO_URL = 'https://us-compliance-api.tryouraitools.com/go/team';
+const WEB_TOOL_URL = 'https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=vscode_mkt&utm_medium=ext&utm_campaign=osha_ita_2027';
 
 const TECHNICAL_DISCLAIMER =
   'Technical CSV/schema preflight only; not legal advice or official OSHA ITA submission acceptance under 29 CFR 1904.';
@@ -70,11 +72,25 @@ function formatAllowance(tier, count) {
   return Number.isSafeInteger(count) && count > 0 ? `${count.toLocaleString('en-US')} calls / ${term}` : 'see plan limits';
 }
 
+function isValidCalendarDate(raw) {
+  const t = String(raw || '').trim();
+  if (!t) return true;
+  let y; let m; let d;
+  const iso = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const us = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (iso) { y = Number(iso[1]); m = Number(iso[2]); d = Number(iso[3]); }
+  else if (us) { m = Number(us[1]); d = Number(us[2]); y = Number(us[3]); }
+  else return false;
+  if (y < 2000 || y > 2035 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 function scanCsvContent(filePath, content) {
   const lines = String(content || '').split(/\r?\n/).filter((l) => l.trim().length > 0);
   const findings = [];
   if (lines.length === 0) {
-    return { findings: [{ code: 'OSHA_EMPTY_CSV', severity: 'HIGH', rule: '29 CFR 1904.41', filePath, line: 1, detail: 'CSV file is empty.' }], headers: [], rowCount: 0 };
+    return { findings: [{ code: 'OSHA_EMPTY_CSV', severity: 'HIGH', rule: '29 CFR 1904.41', filePath, line: 1, detail: 'CSV file is empty.' }], headers: [], rowCount: 0, rates: null };
   }
   const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase().replace(/^\ufeff/, ''));
   const missing = OSHA_ITA_30_COLUMNS.filter((c) => !headers.includes(c));
@@ -89,6 +105,10 @@ function scanCsvContent(filePath, content) {
     });
   }
   const colIdx = (name) => headers.indexOf(name);
+  const estIdI = colIdx('establishment_id');
+  const einI = colIdx('ein');
+  const dateI = colIdx('date_of_incident');
+  const hoursI = colIdx('total_hours_worked');
   const naicsI = colIdx('naics_code');
   const dafwI = colIdx('dafw_num_away');
   const djtrI = colIdx('djtr_num_tr');
@@ -96,15 +116,39 @@ function scanCsvContent(filePath, content) {
   const narrCols = ['incident_description', 'narrative_before_incident', 'narrative_what_happened', 'narrative_injury_illness', 'narrative_object_substance']
     .map(colIdx).filter((i) => i >= 0);
 
+  let recordableCases = 0;
+  let dartCases = 0;
+  const estHours = new Map();
+
   for (let r = 1; r < lines.length; r += 1) {
     const row = parseCsvLine(lines[r]);
     const lineNum = r + 1;
+    if (einI >= 0 && row[einI]) {
+      const einDigits = row[einI].replace(/[-\s]/g, '');
+      if (!/^\d{9}$/.test(einDigits) || /^0+$/.test(einDigits)) {
+        findings.push({ code: 'OSHA_INVALID_EIN', severity: 'HIGH', rule: '29 CFR 1904.41', filePath, line: lineNum, detail: `Invalid 9-digit EIN format "${row[einI]}".` });
+      }
+    }
+    if (dateI >= 0 && row[dateI] && !isValidCalendarDate(row[dateI])) {
+      findings.push({ code: 'OSHA_INVALID_DATE', severity: 'HIGH', rule: 'OSHA 300/ITA Date', filePath, line: lineNum, detail: `Invalid incident date "${row[dateI]}" (expected MM/DD/YYYY or YYYY-MM-DD).` });
+    }
     if (naicsI >= 0 && row[naicsI] && !/^\d{6}$/.test(row[naicsI])) {
       findings.push({ code: 'OSHA_INVALID_NAICS', severity: 'HIGH', rule: '29 CFR 1904.41', filePath, line: lineNum, detail: `Invalid 6-digit NAICS code "${row[naicsI]}".` });
+    }
+    if (hoursI >= 0 && row[hoursI]) {
+      const hrs = Number(String(row[hoursI]).replace(/,/g, ''));
+      if (Number.isFinite(hrs) && hrs > 0) {
+        const key = (estIdI >= 0 && row[estIdI]) ? row[estIdI] : '__default__';
+        estHours.set(key, Math.max(estHours.get(key) || 0, hrs));
+      }
     }
     const dafw = dafwI >= 0 ? Math.max(0, Number(row[dafwI]) || 0) : 0;
     const djtr = djtrI >= 0 ? Math.max(0, Number(row[djtrI]) || 0) : 0;
     const outcome = outI >= 0 ? Number(row[outI]) || 0 : 0;
+    if (outcome >= 1 && outcome <= 4) {
+      recordableCases += 1;
+      if (outcome === 2 || outcome === 3) dartCases += 1;
+    }
     if (dafw + djtr > 180) {
       findings.push({ code: 'OSHA_180_DAY_CAP_EXCEEDED', severity: 'HIGH', rule: '29 CFR 1904.7(b)(3)', filePath, line: lineNum, detail: `Combined DAFW (${dafw}) + DJTR (${djtr}) = ${dafw + djtr}d exceeds 180-calendar-day cap.` });
     }
@@ -119,7 +163,15 @@ function scanCsvContent(filePath, content) {
       }
     }
   }
-  return { findings, headers, rowCount: Math.max(0, lines.length - 1) };
+  const totalHours = Array.from(estHours.values()).reduce((a, b) => a + b, 0);
+  const rates = totalHours > 0 ? {
+    recordableCases,
+    dartCases,
+    totalHours,
+    trir: Math.round(((recordableCases * 200000) / totalHours) * 100) / 100,
+    dart: Math.round(((dartCases * 200000) / totalHours) * 100) / 100,
+  } : { recordableCases, dartCases, totalHours: 0, trir: null, dart: null };
+  return { findings, headers, rowCount: Math.max(0, lines.length - 1), rates };
 }
 
 function walkWorkspace(rootDir, maxDepth = 3, depth = 0, out = []) {
@@ -135,12 +187,13 @@ function walkWorkspace(rootDir, maxDepth = 3, depth = 0, out = []) {
   return out;
 }
 
-function summarizeAudit(scannedFiles, findings) {
+function summarizeAudit(scannedFiles, findings, rates = null) {
   return {
     standard: 'OSHA 29 CFR 1904 (300A Posting Feb 1, 2027 / ITA Upload March 2, 2027)',
     disclaimer: TECHNICAL_DISCLAIMER,
     scannedFiles,
     findings,
+    rates,
     metrics: {
       criticalCount: findings.filter((f) => f.severity === 'CRITICAL').length,
       highCount: findings.filter((f) => f.severity === 'HIGH').length,
@@ -152,10 +205,28 @@ function summarizeAudit(scannedFiles, findings) {
 function scanWorkspace(rootDir) {
   const files = walkWorkspace(rootDir);
   const findings = [];
+  let recordableCases = 0;
+  let dartCases = 0;
+  let totalHours = 0;
   for (const fp of files) {
-    try { findings.push(...scanCsvContent(fp, fs.readFileSync(fp, 'utf8')).findings); } catch {}
+    try {
+      const res = scanCsvContent(fp, fs.readFileSync(fp, 'utf8'));
+      findings.push(...res.findings);
+      if (res.rates) {
+        recordableCases += res.rates.recordableCases;
+        dartCases += res.rates.dartCases;
+        totalHours += res.rates.totalHours;
+      }
+    } catch {}
   }
-  return summarizeAudit(files, findings);
+  const rates = totalHours > 0 ? {
+    recordableCases,
+    dartCases,
+    totalHours,
+    trir: Math.round(((recordableCases * 200000) / totalHours) * 100) / 100,
+    dart: Math.round(((dartCases * 200000) / totalHours) * 100) / 100,
+  } : null;
+  return summarizeAudit(files, findings, rates);
 }
 
 function buildSarifReport(audit, rootDir = '') {
@@ -182,6 +253,7 @@ function buildMarkdownReport(audit) {
     '',
     '- **Deadlines**: **Feb 1, 2027** (300A workplace posting) | **March 2, 2027** (ITA electronic upload)',
     `- **Findings**: ${m.criticalCount} CRITICAL | ${m.highCount} HIGH | ${m.warnCount} WARN`,
+    ...(audit.rates && audit.rates.trir !== null ? [`- **Local Est. Rates**: TRIR \`${audit.rates.trir}\` | DART \`${audit.rates.dart}\` (${audit.rates.recordableCases} recordable, ${audit.rates.dartCases} DART, ${audit.rates.totalHours.toLocaleString('en-US')} hrs)`] : []),
     '',
     rows.length === 0 ? 'No OSHA ITA CSV schema, 180-day cap, or PII issues detected locally.' : ['| Severity | Rule | Citation | Location | Detail |', '| :--- | :--- | :--- | :--- | :--- |', ...rows].join('\n'),
     '',
@@ -197,7 +269,8 @@ function buildMarkdownReport(audit) {
 
 module.exports = {
   HOSTED_GATEWAY_MCP_URL, KEY_CLAIM_URL, KEY_CLAIM_API_URL, CREEM_SOLO_PASS_9_URL, CREEM_TEAM_PASS_49_URL,
+  SOLO_GO_URL, TEAM_GO_URL,
   WEB_TOOL_URL, TECHNICAL_DISCLAIMER, MANAGER_EXPENSE_NOTE, OSHA_ITA_30_COLUMNS,
-  isSupportedFile, parseCsvLine, extractCheckoutId, formatAllowance, scanCsvContent, scanWorkspace,
+  isSupportedFile, parseCsvLine, extractCheckoutId, formatAllowance, isValidCalendarDate, scanCsvContent, scanWorkspace,
   summarizeAudit, buildSarifReport, buildMarkdownReport,
 };

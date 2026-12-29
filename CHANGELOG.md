@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 (2026-12-29)
+- Added offline 9-digit **EIN** validation (`OSHA_INVALID_EIN`), `MM/DD/YYYY` / `YYYY-MM-DD` incident date validation (`OSHA_INVALID_DATE`), and local **TRIR / DART** rate estimation (`(cases * 200,000) / total_hours_worked`).
+- Upgraded `verifyLiveGateway` `402/429` handling to parse live diagnostic messages and show clickable **$9 30d Solo**, **$49 90d Team**, and **Activate Key** buttons routed through tracked `/go/solo` & `/go/team` links.
+- Expanded Marketplace metadata for **OSHA 300 / 300A / 301 offline CSV validator** discoverability ahead of Feb 1 / March 2, 2027 filing deadlines.
+
 ## 1.0.1 (2026-12-29)
 - Embedded PMM `1200x627` preview banner (`media/banner.png`) locally inside VSIX above the fold for zero-external-dependency marketplace display.
 
