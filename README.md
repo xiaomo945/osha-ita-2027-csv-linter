@@ -1,5 +1,7 @@
 # OSHA 300A & ITA CSV 2027 Linter (29 CFR 1904)
 
+![OSHA 300A & ITA CSV 2027 Linter](media/banner.png)
+
 Validate **30-column OSHA Injury Tracking Application (ITA) CSV files** locally before the **February 1, 2027 OSHA 300A workplace posting deadline** and the **March 2, 2027 ITA electronic upload deadline** (29 CFR 1904.32 / 1904.41).
 
 > Technical CSV/schema preflight only; not legal advice or official OSHA ITA submission acceptance under 29 CFR 1904.

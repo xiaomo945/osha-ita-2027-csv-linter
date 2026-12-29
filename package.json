@@ -2,7 +2,7 @@
   "name": "osha-ita-2027-csv-linter",
   "displayName": "OSHA 300A & ITA CSV 2027 Linter (29 CFR 1904)",
   "description": "Free local 30-column OSHA ITA CSV linter ahead of Feb 1, 2027 300A posting and March 2, 2027 electronic upload (180-day cap, PII check).",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
