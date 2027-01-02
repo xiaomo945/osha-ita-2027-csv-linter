@@ -31,6 +31,9 @@ Offline local VS Code CSV validator for **OSHA Form 300, 300A, 301 & 30-column I
 - **Claim API Key**: [us-compliance-api.tryouraitools.com/claim](https://us-compliance-api.tryouraitools.com/claim)
 - **Browser Scrubber**: [tryouraitools.com/tools/osha-300-ita-scrubber/](https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=github&utm_medium=readme&utm_campaign=osha_ita_2027)
 
+## 5-Second Sample Demo (No File Needed)
+Run **`OSHA ITA Linter: 1-Click Try Sample Broken CSV (5s Demo)`** from the Command Palette (or sidebar) to inspect a broken synthetic sample side-by-side (red violations vs green fix). Supports `vscode://` auto-activation via `/claim` (`checkout_id` only, never passes raw API key in URL).
+
 ## Feedback & Reviews
 
 Found a real issue caught before CI or production? Please [leave a quick review on VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=flyinghippo.osha-ita-2027-csv-linter&ssr=false#review-details) (or open a GitHub issue) so we can prioritize new checks.

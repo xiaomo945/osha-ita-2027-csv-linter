@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 (2027-01-02)
+- Added `vscode://` `registerUriHandler` auto-activation (`/activate?checkout_id=...`, zero URL key exposure) into IDE `SecretStorage`.
+- Added `1-Click Try Sample Broken CSV (5s Demo)` red/green Webview, README quickstart note, and OPC LICENSE `<Override>`.
+
 ## 1.0.3 (2027-01-02)
 - Added above-the-fold README CTA bar separating Browser Free Score (`$9 72h web pass option`) from Hosted MCP passes (`$9 30d Solo`, `$49 90d Team`, excludes `eu-trade-api.tryouraitools.com`) and linked `/docs`.
 - Added once-per-session non-blocking post-scan toast buttons and `stderr`-only CLI footer.

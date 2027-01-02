@@ -31,6 +31,7 @@ class OshaTreeProvider {
   getChildren(el) {
     if (el) return [];
     const items = [
+      new OshaItem('1-Click Try Sample Broken CSV (5s Demo)', 'See 180d/EIN/PII red errors vs green fix', { command: 'oshaItaLinter.trySampleDemo', title: 'Try Sample Demo' }),
       new OshaItem(this.hasKey ? 'Tier: KEY SAVED' : 'Tier: FREE (Local + 2 live calls/day per IP)', this.hasKey ? 'Click to update' : 'Unlock $9 Solo / $49 Team', { command: this.hasKey ? 'oshaItaLinter.activateKey' : 'oshaItaLinter.openUpgrade', title: 'Plan' }),
       new OshaItem('Scan Local OSHA ITA CSVs', '30-col schema, 180d cap & PII scrub check', { command: 'oshaItaLinter.scanWorkspace', title: 'Scan' }),
       new OshaItem('Hosted Header & TRIR Check (2/day IP)', 'Sends header names & synthetic totals only', { command: 'oshaItaLinter.verifyLiveGateway', title: 'Verify' }),
@@ -100,6 +101,29 @@ function activate(context) {
   }
 
   context.subscriptions.push(
+    vscode.window.registerUriHandler({
+      async handleUri(uri) {
+        if (uri.path !== '/activate' && uri.path !== 'activate') return;
+        const params = new URLSearchParams(uri.query || '');
+        const cid = extractCheckoutId(params.get('checkout_id') || params.get('checkoutId') || '');
+        if (!cid) { vscode.window.showErrorMessage('Invalid activation checkout_id in vscode:// link.'); return; }
+        try {
+          const claimed = await claimKey(cid);
+          await context.secrets.store(SECRET_KEY_ID, claimed.apiKey);
+          await runScan();
+          vscode.window.showInformationMessage(`OSHA ITA Linter Auto-Activated (${claimed.tier.toUpperCase()} - ${formatAllowance(claimed.tier, claimed.monthlyQuota)}). Saved in SecretStorage.`);
+        } catch (err) { vscode.window.showErrorMessage(`Auto-activation failed: ${err.message}`); }
+      },
+    }),
+    vscode.commands.registerCommand('oshaItaLinter.trySampleDemo', () => {
+      const sampleCsv = 'ein,naics_code,date_of_incident,type_of_case,dafw_num_away,djtr_num_tr,annual_average_employees,total_hours_worked,incident_description\n12345,311111,13/45/2026,4,120,90,100,200000,Call john@example.com SSN 123-45-6789';
+      const res = scanCsvContent('sample-broken-osha-ita.csv', sampleCsv);
+      const nonce = String(Math.random()).slice(2, 12);
+      const rows = (res.findings || []).map((f) => `<li style="color:#fca5a5"><strong>[${f.severity}]</strong> <code>${f.code}</code>: ${String(f.detail || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('');
+      const panel = vscode.window.createWebviewPanel('oshaSampleDemo', 'OSHA ITA 5s Demo (Red vs Green)', vscode.ViewColumn.Beside, { enableScripts: true });
+      panel.webview.html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';"><style>body{font-family:var(--vscode-font-family,sans-serif);padding:16px;color:var(--vscode-foreground);line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}}.box{border:1px solid var(--vscode-panel-border,#444);border-radius:8px;padding:12px}.red{border-color:#dc2626}.green{border-color:#16a34a}pre{font-size:11.5px;overflow-x:auto;background:var(--vscode-textCodeBlock-background,#1e1e1e);padding:10px;border-radius:6px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{padding:7px 12px;border:0;border-radius:6px;background:#059669;color:#fff;font-weight:600;cursor:pointer}button.sec{background:#334155}</style></head><body><h2>OSHA 300A / ITA Broken Sample: ${res.findings.length} Real Violations Caught (Local $0)</h2><div class="grid"><div class="box red"><strong>BEFORE (Violations Caught)</strong><ul>${rows}</ul></div><div class="box green"><strong>AFTER (Valid Fix Snippet)</strong><pre>ein: 12-3456789\ndate_of_incident: 2026-06-15\ndafw_num_away: 90, djtr_num_tr: 30 (&lt;=180d)\ndescription: Injured left wrist (PII scrubbed)</pre></div></div><div class="btns"><button id="web">Browser Free Score</button><button id="solo">Get $9 30d Hosted MCP (1,000 calls)</button><button id="team" class="sec">Get $49 90d Team (5 devs)</button><button id="act" class="sec">Activate Key</button></div><script nonce="${nonce}">const v=acquireVsCodeApi();document.getElementById('web').onclick=()=>v.postMessage({u:'${WEB_TOOL_URL}'});document.getElementById('solo').onclick=()=>v.postMessage({u:'${SOLO_GO_URL}'});document.getElementById('team').onclick=()=>v.postMessage({u:'${TEAM_GO_URL}'});document.getElementById('act').onclick=()=>v.postMessage({a:1});</script></body></html>`;
+      panel.webview.onDidReceiveMessage((m) => { if (m.u) vscode.env.openExternal(vscode.Uri.parse(m.u)); else if (m.a) vscode.commands.executeCommand('oshaItaLinter.activateKey'); });
+    }),
     vscode.commands.registerCommand('oshaItaLinter.scanWorkspace', async () => {
       const { audit, key } = await runScan();
       const m = audit.metrics;
