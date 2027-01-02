@@ -4,6 +4,8 @@
 
 ![OSHA 300A & ITA CSV 2027 Linter](media/banner.png)
 
+![OSHA 300A & ITA CSV 2027 5s Red/Green Demo](media/demo-5s.gif)
+
 **[Install from Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=flyinghippo.osha-ita-2027-csv-linter)** · Quick Open: `ext install flyinghippo.osha-ita-2027-csv-linter`
 
 ```bash
