@@ -1,5 +1,7 @@
 # OSHA 300 / 300A & ITA CSV 2027 Linter (29 CFR 1904)
 
+> **Free Local Preflight** (files stay on disk) | **[Free Browser Score + $9 72h Web Pass](https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=github&utm_medium=readme_top&utm_campaign=osha_ita_2027)** | **[$9 30d Hosted MCP Solo (1,000 calls)](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx)** · **[$49 90d Team Pass (5 devs, 15,000 calls)](https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce)** (one-time, zero auto-renew, shared across 5 Track B gateways; excludes `eu-trade-api.tryouraitools.com`) · **[Claim API Key](https://us-compliance-api.tryouraitools.com/claim)**
+
 ![OSHA 300A & ITA CSV 2027 Linter](media/banner.png)
 
 **[Install from Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=flyinghippo.osha-ita-2027-csv-linter)** · Quick Open: `ext install flyinghippo.osha-ita-2027-csv-linter`
@@ -21,7 +23,7 @@ Offline local VS Code CSV validator for **OSHA Form 300, 300A, 301 & 30-column I
 - **180-Calendar-Day Cap (`29 CFR 1904.7(b)(3)`)**: flags rows where `dafw_num_away + djtr_num_tr > 180`.
 - **Outcome vs Days Consistency**: catches Outcome 4 (Other Recordable) rows with non-zero DAFW/DJTR days.
 - **6-Digit NAICS Format Check** + **Local Narrative PII Screening** (flags potential SSN/email/phone strings so they are scrubbed **before** March 2 upload).
-- **Privacy-Preserving Hosted Check (`2 free calls/day per IP`)**: sends CSV **header names only** (never employee narratives or incident rows) to `https://us-compliance-api.tryouraitools.com/mcp` (`osha-ita-check`).
+- **Privacy-Preserving Hosted Check (`2 free calls/day per IP`)**: sends CSV **header names only** (never employee narratives or incident rows) to [us-compliance-api.tryouraitools.com/mcp](https://us-compliance-api.tryouraitools.com/docs) (`osha-ita-check`).
 
 ## Optional Passes (Creem Direct, Zero Auto-Renew)
 - **30-Day Solo Pass ($9 one-time)**: 1,000 live calls / 30 days + SARIF 2.1.0 export ([Get $9 Solo Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx)).

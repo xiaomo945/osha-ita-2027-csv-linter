@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 (2027-01-02)
+- Added above-the-fold README CTA bar separating Browser Free Score (`$9 72h web pass option`) from Hosted MCP passes (`$9 30d Solo`, `$49 90d Team`, excludes `eu-trade-api.tryouraitools.com`) and linked `/docs`.
+- Added once-per-session non-blocking post-scan toast buttons and `stderr`-only CLI footer.
+
 ## 1.0.2 (2026-12-29)
 - Added offline 9-digit **EIN** validation (`OSHA_INVALID_EIN`), `MM/DD/YYYY` / `YYYY-MM-DD` incident date validation (`OSHA_INVALID_DATE`), and local **TRIR / DART** rate estimation (`(cases * 200,000) / total_hours_worked`).
 - Upgraded `verifyLiveGateway` `402/429` handling to parse live diagnostic messages and show clickable **$9 30d Solo**, **$49 90d Team**, and **Activate Key** buttons routed through tracked `/go/solo` & `/go/team` links.

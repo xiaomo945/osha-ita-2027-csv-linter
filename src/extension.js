@@ -9,6 +9,8 @@ const {
 } = require('./oshaItaRules');
 
 const SECRET_KEY_ID = 'oshaItaLinter.bearerKey';
+const WEB_TOOL_URL = 'https://tryouraitools.com/tools/osha-300-ita-scrubber/?utm_source=vscode_mkt&utm_medium=ext&utm_campaign=osha_ita_2027';
+let promptedUpgrade = false;
 
 async function claimKey(rawCheckoutId) {
   const cid = extractCheckoutId(rawCheckoutId);
@@ -99,9 +101,18 @@ function activate(context) {
 
   context.subscriptions.push(
     vscode.commands.registerCommand('oshaItaLinter.scanWorkspace', async () => {
-      const { audit } = await runScan();
+      const { audit, key } = await runScan();
       const m = audit.metrics;
-      vscode.window.showInformationMessage(`OSHA ITA Linter: ${m.criticalCount} CRIT / ${m.highCount} HIGH across ${audit.scannedFiles.length} CSV file(s). ${TECHNICAL_DISCLAIMER}`);
+      const msg = `OSHA ITA Linter: ${m.criticalCount} CRIT / ${m.highCount} HIGH across ${audit.scannedFiles.length} CSV file(s). ${TECHNICAL_DISCLAIMER}`;
+      if (!key && (m.criticalCount + m.highCount + m.warnCount) > 0 && !promptedUpgrade) {
+        promptedUpgrade = true;
+        const pick = await vscode.window.showInformationMessage(msg, 'Browser Free Score', 'Get $9 Solo (30d)', 'Get $49 Team (90d)');
+        if (pick === 'Browser Free Score') vscode.env.openExternal(vscode.Uri.parse(WEB_TOOL_URL));
+        else if (pick === 'Get $9 Solo (30d)') vscode.env.openExternal(vscode.Uri.parse(SOLO_GO_URL));
+        else if (pick === 'Get $49 Team (90d)') vscode.env.openExternal(vscode.Uri.parse(TEAM_GO_URL));
+      } else {
+        vscode.window.showInformationMessage(msg);
+      }
     }),
     vscode.commands.registerCommand('oshaItaLinter.copyExpenseNote', async () => {
       await vscode.env.clipboard.writeText(MANAGER_EXPENSE_NOTE);

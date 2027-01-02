@@ -2,7 +2,7 @@
   "name": "osha-ita-2027-csv-linter",
   "displayName": "OSHA 300 / 300A & ITA CSV 2027 Linter (29 CFR 1904)",
   "description": "Offline local validator for OSHA 300, 300A, 301 & 30-column ITA CSV ahead of Feb 1 / March 2, 2027 deadlines (EIN, NAICS, dates, 180-day cap, TRIR/DART, PII).",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
